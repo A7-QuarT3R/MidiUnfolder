@@ -2324,7 +2324,10 @@ fn ui(f: &mut ratatui::Frame, app: &TuiApp) {
         Line::from(vec![
             Span::styled(" MidiUnfolder ", Style::default().fg(Color::Black).bg(Color::Cyan).add_modifier(Modifier::BOLD)),
             Span::raw("  浮现式 MIDI 钢琴卷帘可视化与视频导出工具"),
-            Span::styled("  [v0.3.0]", Style::default().fg(Color::DarkGray)),
+            Span::styled(
+                concat!("  [v", env!("CARGO_PKG_VERSION"), "]"),
+                Style::default().fg(Color::DarkGray),
+            ),
         ]),
     ];
     let header = Paragraph::new(header_text)

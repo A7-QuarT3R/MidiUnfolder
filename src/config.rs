@@ -509,6 +509,18 @@ impl General {
         ) {
             return Ok(found);
         }
+        if let Some(found) = find_font_in_roots(
+            &["dejavu", "liberation"],
+            &[
+                "segoeuil",
+                "segoeui",
+                "arial",
+                "DejaVuSans",
+                "LiberationSans-Regular",
+            ],
+        ) {
+            return Ok(found);
+        }
         bail!(
             "MiSans font not found. Place MiSans-Light.ttf in fonts/ or assets/fonts/ or pass --font <font.ttf|font.otf>"
         )

@@ -1,0 +1,78 @@
+name: Release Windows Portable
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-portable:
+    name: Windows x64 Portable
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run core library unit tests
+        run: cargo test --no-default-features --lib
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Package portable archive
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_NAME -and $env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v0.3.0" }
+          $pkgName = "MidiUnfolder-$tag-windows-x64-portable"
+          $stageRoot = Join-Path $env:RUNNER_TEMP "stage"
+          $stageDir = Join-Path $stageRoot $pkgName
+          New-Item -ItemType Directory -Force -Path $stageDir, (Join-Path $stageDir "midi"), (Join-Path $stageDir "audio"), (Join-Path $stageDir "background"), (Join-Path $stageDir "fonts"), (Join-Path $stageDir "assets\fonts"), "dist" | Out-Null
+
+          Copy-Item "target\release\MidiUnfolder.exe" (Join-Path $stageDir "MidiUnfolder.exe")
+          Copy-Item "README.md" (Join-Path $stageDir "README.md")
+          Copy-Item "LICENSE" (Join-Path $stageDir "LICENSE")
+          Copy-Item "vendor\cpal\LICENSE" (Join-Path $stageDir "THIRD_PARTY_CPAL_LICENSE.txt")
+          Copy-Item "assets\default.toml" (Join-Path $stageDir "config.example.toml")
+          Copy-Item "assets\fonts\README.md" (Join-Path $stageDir "assets\fonts\README.md")
+
+          $zipPath = (Resolve-Path "dist").Path + "\$pkgName.zip"
+          if (Test-Path $zipPath) { Remove-Item -Force $zipPath }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::CreateFromDirectory(
+            $stageDir,
+            $zipPath,
+            [System.IO.Compression.CompressionLevel]::Optimal,
+            $true
+          )
+
+          $hash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $pkgName.zip" | Out-File -FilePath "$zipPath.sha256" -Encoding ascii -NoNewline
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            ## MidiUnfolder Windows x64 Portable（绿色免安装版）
+
+            参照音乐人 **Kashiwade** 的 MIDI 可视化视频风格打造的浮现式 MIDI 钢琴卷帘分析与视频导出工具。
+
+            ### 使用说明
+            1. 下载下方 `MidiUnfolder-*-windows-x64-portable.zip` 解压到任意目录即可使用，无需安装，直接双击 `MidiUnfolder.exe` 打开交互式 TUI。
+            2. 如需导出 MP4 视频或使用视频背景，请确保系统 `PATH` 中包含 `ffmpeg`。
+            3. **字体自定义**：西欧文字默认优先寻找 `Nunito`，中日文默认优先寻找 `MiSans`（若未自带会自动回退系统字体）；你也可以把任意 `.ttf` / `.otf` 字体放入解压目录的 `fonts/` 中，或在 TUI `[1] 常规` / `--latin-font` / `--font` 中自由指定。
+          files: |
+            dist/*.zip
+            dist/*.sha256
