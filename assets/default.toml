@@ -1,0 +1,67 @@
+# MidiUnfolder · CLI > 当前配置文件 > 内置默认值
+# 文件内的相对路径从本 TOML 所在目录解析。命令行路径从当前目录解析。
+[general]
+midi = ""
+audio = ""
+title = ""                   # 留空取 MIDI 文件名（去掉扩展名）
+artist = ""
+width = 1920
+height = 1080
+fps = 60
+latin_font_path = ""         # 西欧字体：留空默认自动寻找 Nunito，也可填写自定义 .ttf / .otf 文件
+font_path = ""               # 中日文字体：留空默认自动寻找 MiSans，也可填写自定义 .ttf / .otf 文件
+bars_per_page = 2
+ignore_percussion_ch10 = true # 从可视音域排除第 10 通道。统计始终包含整首曲子
+chord_window_ms = 100         # 向过去聚合的毫秒数。0 表示仅看这一瞬间
+ignored_tracks = []           # 手动舍弃的主 MIDI 轨道号（1 起始），可在 TUI [T] 轨道筛选中开关
+
+[background]
+mode = "gradient"            # solid / gradient / image / video
+source = ""                  # 只配置 source 并省略 mode 时按扩展名推断
+fit = "cover"                # cover / contain / stretch
+solid_color = "#0D0A0E"
+gradient_top = "#1A0B12"
+gradient_bottom = "#050508"
+gradient_angle_deg = 180.0
+blur_radius = 12.0           # 0 保留原画
+dim_opacity = 0.45           # 0..1
+vignette_strength = 0.6      # 0..1
+vignette_color = "#2A050D"
+video_loop = true
+video_offset_sec = 0.0       # 可为负值
+video_playback_rate = 1.0
+
+[visual]
+bloom_intensity = 0.15
+note_active_height = 5.5
+note_vertical_spacing = 1.0  # 音符垂直间距倍率（1.0 为全高自适配，>1.0 等比放大音高间距；默认 1.0）
+note_fade_beats = 0.75       # 版面结束时音符统一消失的持续拍数
+note_emerge_speed = 1.0      # 音符浮现速度倍率（1.0 随版面结束对齐完成，>1.0 更快完成）
+note_emerge_ease = 2.6       # 浮现尾段缓出幂次（控制中尾段收敛速度；默认 2.6）
+note_emerge_snap = 2.9       # 浮现初段爆发锐度（1.0 为普通缓出，越大初段响应越快越统一；默认 2.9）
+note_exit_shrink = 1.0       # 消失时从左向右收缩比例（0.0 原地纯变细，1.0 变细并完全向右收缩；默认 1.0）
+progress_bar_color = "#F4A6B8"
+track_colors = ["#FFFFFF", "#FFD6E0", "#F4A6B8", "#E56B8B", "#C94A6A", "#FF9E80"]
+auto_track_colors = true     # 遵循 Material 风格从背景提取轨道配色（手动修改色号后会自动切换为自定义）
+material_style = "tonal_spot" # Material 取色风格: tonal_spot / vibrant / expressive / content / monochrome
+
+[percussion]
+source = "main"              # main (主 MIDI 选轨) / separate (挂载独立鼓 MIDI)
+midi = ""                    # 当 source = "separate" 时的独立打击乐 MIDI 路径
+auto_ch10 = true             # 自动对标准第 10 通道按 GM 鼓组音高分 4 种矩形高度
+width_mode = "rhythm"        # rhythm (按节奏步长占宽) / note (严格按音符时值)
+trigger_mode = "onset"       # onset (严格触发点弹出) / anticipate (拍前约 80ms 预弹出)
+hide_mapped_in_roll = true   # 主 MIDI 中已映射为鼓的轨道不在主钢琴卷帘中重复绘制
+stroke_width = 1.2           # 打击乐框线描边粗细 (px)
+emerge_ms = 130.0            # 打击乐框弹出展开时长 (ms)
+exit_ms = 130.0              # 小节末统一向中心收拢消失时长 (ms)
+ignored_tracks = []          # 当 source = "separate" 时额外舍弃的独立鼓 MIDI 轨道号（1 起始）
+
+[percussion.track_shapes]
+# 按 1 起始轨道号指定图形高度: full / tall / mid / slim / auto / off
+# "9" = "full"
+# "10" = "mid"
+
+[export]
+output = ""                  # MP4 或单帧 PNG 的输出路径
+# dump_frame = 1800          # 从 0 开始计帧

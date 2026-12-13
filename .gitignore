@@ -1,0 +1,26 @@
+/target/
+/*.exe
+/*.pdb
+
+# Local media & custom user fonts
+/midi/
+/audio/
+/background/
+/fonts/
+/testmid/
+/assets/fonts/*.ttf
+/assets/fonts/*.otf
+
+# Local configuration & temporary runtime files
+/config.toml
+/test_*.toml
+.midi_unfolder_run_*.toml
+.astrum_vis_run_*.toml
+
+# Rendered video & frame outputs
+/*.mp4
+/*.mkv
+/*.mov
+/*.webm
+/*.avi
+/frame_*.png
